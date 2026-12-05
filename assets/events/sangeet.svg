@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+<defs>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b3fa8"/><stop offset="1" stop-color="#f2a6a0"/></linearGradient>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c0a8"/><stop offset="1" stop-color="#f6c9a5"/></linearGradient>
+</defs>
+<rect width="400" height="600" fill="#eeb4a0"/>
+<path d="M60 600V220a140 160 0 01280 0v380z" fill="url(#s)"/>
+<g fill="#f0a03a"><circle cx="90" cy="130" r="9"/><circle cx="90" cy="160" r="9" fill="#fff"/><circle cx="90" cy="190" r="9" fill="#9b59d0"/><circle cx="90" cy="220" r="9" fill="#f0a03a"/><circle cx="90" cy="250" r="9" fill="#fff"/><circle cx="90" cy="280" r="9" fill="#9b59d0"/>
+<circle cx="310" cy="130" r="9"/><circle cx="310" cy="160" r="9" fill="#fff"/><circle cx="310" cy="190" r="9" fill="#9b59d0"/><circle cx="310" cy="220" r="9" fill="#f0a03a"/><circle cx="310" cy="250" r="9" fill="#fff"/><circle cx="310" cy="280" r="9" fill="#9b59d0"/></g>
+<g fill="#f6c453"><path d="M120 110q80 40 160 0" fill="none" stroke="#f6c453" stroke-width="8" stroke-dasharray="2 12" stroke-linecap="round"/></g>
+<rect y="430" width="400" height="170" fill="url(#f)"/>
+<g fill="#9b59d0" opacity=".85"><circle cx="40" cy="470" r="5"/><circle cx="90" cy="520" r="5"/><circle cx="150" cy="560" r="5"/><circle cx="260" cy="500" r="5"/><circle cx="330" cy="545" r="5"/><circle cx="370" cy="480" r="5"/><circle cx="210" cy="575" r="5"/></g>
+<g>
+<path d="M140 440c-6-40 4-70 40-70s46 30 40 70z" fill="#c9304f"/><circle cx="170" cy="335" r="22" fill="#e9b48d"/><path d="M148 330c0-24 44-24 44 0 0-14-8-26-22-26s-22 12-22 26z" fill="#2a1a14"/>
+<path d="M220 440c-4-60 6-96 38-96s36 40 30 96z" fill="#e4c98c"/><circle cx="256" cy="320" r="22" fill="#e9b48d"/><path d="M234 318c0-22 44-22 44 0z" fill="#e0662a"/>
+</g>
+<g fill="#f6b01f"><ellipse cx="60" cy="580" rx="22" ry="8"/><ellipse cx="340" cy="580" rx="22" ry="8"/></g>
+<g fill="#ffd98a"><path d="M60 566c-6-10 0-16 0-22 5 6 6 12 0 22zM340 566c-6-10 0-16 0-22 5 6 6 12 0 22z"/></g>
+</svg>
