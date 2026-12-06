@@ -17,6 +17,45 @@
     if (music.paused) playMusic();
     else music.pause();
   });
+
+  /* ---------- Automatic scrolling ---------- */
+  const autoScrollSpeed = 75; // CSS pixels per second
+  const manualScrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Tab', 'Escape'];
+  let autoScrollFrame = null;
+  let autoScrollCancelled = false;
+  const stopAutoScroll = () => {
+    if (autoScrollFrame !== null) cancelAnimationFrame(autoScrollFrame);
+    autoScrollFrame = null;
+    autoScrollCancelled = true;
+    window.removeEventListener('wheel', stopAutoScroll);
+    window.removeEventListener('pointerdown', stopAutoScroll);
+    document.removeEventListener('keydown', stopAutoScrollOnKey);
+  };
+  const stopAutoScrollOnKey = event => {
+    if (manualScrollKeys.includes(event.key)) stopAutoScroll();
+  };
+  const startAutoScroll = () => {
+    if (autoScrollCancelled) return;
+    const page = document.scrollingElement;
+    let position = window.scrollY;
+    let previousTime;
+    const advance = time => {
+      const bottom = page.scrollHeight - page.clientHeight;
+      if (previousTime !== undefined) {
+        const elapsed = Math.min(time - previousTime, 50);
+        position = Math.min(bottom, position + autoScrollSpeed * elapsed / 1000);
+        window.scrollTo({ top: position, behavior: 'instant' });
+      }
+      if (position >= bottom) {
+        stopAutoScroll();
+        return;
+      }
+      previousTime = time;
+      autoScrollFrame = requestAnimationFrame(advance);
+    };
+    autoScrollFrame = requestAnimationFrame(advance);
+  };
+
   let opened = false;
   const openGate = () => {
     if (opened) return;
@@ -27,8 +66,16 @@
     }
     gate.classList.add('opening');
     document.body.classList.remove('locked');
-    window.scrollTo(0, 0);
-    setTimeout(() => gate.classList.add('done'), 2400);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!reduce) {
+      window.addEventListener('wheel', stopAutoScroll, { passive: true });
+      window.addEventListener('pointerdown', stopAutoScroll);
+      document.addEventListener('keydown', stopAutoScrollOnKey);
+    }
+    setTimeout(() => {
+      gate.classList.add('done');
+      if (!reduce) startAutoScroll();
+    }, 2400);
   };
   gate.addEventListener('click', openGate);
   document.addEventListener('keydown', e => {
@@ -55,7 +102,7 @@
   tick(); setInterval(tick, 1000);
 
   /* ---------- Scroll-driven bits ---------- */
-  const story = $('#story'), pin = $('.story-pin', story), invite = $('#invite');
+  const invite = $('#invite');
   const scatter = $$('.sc'), gallery = $('#gallery');
   const scrollCue = $('.scroll-pill');
   let previousScroll = Math.max(0, scrollY);
@@ -74,12 +121,6 @@
       const inviteTop = invite.getBoundingClientRect().top;
       const inviteProgress = clamp((vh * .98 - inviteTop) / (vh * .34));
       invite.style.setProperty('--invite-reveal', ease(inviteProgress).toFixed(4));
-
-      const bounds = story.getBoundingClientRect();
-      const progress = clamp(-bounds.top / Math.max(1, bounds.height - pin.offsetHeight));
-      pin.style.setProperty('--open', ease(clamp((progress - .05) / .34)).toFixed(4));
-      pin.style.setProperty('--card', ease(clamp((progress - .34) / .23)).toFixed(4));
-      pin.style.setProperty('--exit', ease(clamp((progress - .75) / .25)).toFixed(4));
     }
 
     const g = gallery.getBoundingClientRect();
