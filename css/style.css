@@ -225,6 +225,7 @@ svg use{pointer-events:none}
   text-align:center;overflow:hidden}
 .e-date{font-family:var(--f-disp);color:#dfc08a;font-size:22px;letter-spacing:.03em}
 .e-h{font-family:var(--f-disp);font-weight:500;color:#e4c68c;font-size:clamp(46px,6vw,58px);line-height:1;margin:6px 0 8px}
+.e-subtitle{color:#e5c9ae;font-size:14px;margin:0 0 12px}
 .e-orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 16px}
 .e-orn span{width:42px;height:1px;background:#d4a54c;opacity:.7}
 .e-orn i{width:7px;height:7px;background:#d4a54c;transform:rotate(45deg)}
