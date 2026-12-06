@@ -21,23 +21,16 @@
   /* ---------- Automatic scrolling ---------- */
   const autoScrollSpeed = 75; // CSS pixels per second
   const manualScrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Tab', 'Escape'];
+  const autoScrollResumeDelay = 300;
   let autoScrollFrame = null;
-  let autoScrollCancelled = false;
-  const stopAutoScroll = () => {
-    if (autoScrollFrame !== null) cancelAnimationFrame(autoScrollFrame);
-    autoScrollFrame = null;
-    autoScrollCancelled = true;
-    window.removeEventListener('wheel', stopAutoScroll);
-    window.removeEventListener('pointerdown', stopAutoScroll);
-    document.removeEventListener('keydown', stopAutoScrollOnKey);
-  };
-  const stopAutoScrollOnKey = event => {
-    if (manualScrollKeys.includes(event.key)) stopAutoScroll();
-  };
+  let autoScrollResumeTimer = null;
+  let autoScrollReady = false;
+  let touchHeld = false;
+  let mouseHeld = false;
+
   const startAutoScroll = () => {
-    if (autoScrollCancelled) return;
     const page = document.scrollingElement;
-    let position = window.scrollY;
+    let position = Math.max(0, window.scrollY);
     let previousTime;
     const advance = time => {
       const bottom = page.scrollHeight - page.clientHeight;
@@ -47,13 +40,61 @@
         window.scrollTo({ top: position, behavior: 'instant' });
       }
       if (position >= bottom) {
-        stopAutoScroll();
+        autoScrollFrame = null;
         return;
       }
       previousTime = time;
       autoScrollFrame = requestAnimationFrame(advance);
     };
     autoScrollFrame = requestAnimationFrame(advance);
+  };
+
+  const pauseAutoScroll = () => {
+    if (autoScrollFrame !== null) cancelAnimationFrame(autoScrollFrame);
+    autoScrollFrame = null;
+    clearTimeout(autoScrollResumeTimer);
+    autoScrollResumeTimer = null;
+    if (touchHeld || mouseHeld) return;
+
+    autoScrollResumeTimer = setTimeout(() => {
+      autoScrollResumeTimer = null;
+      if (autoScrollReady) startAutoScroll();
+    }, autoScrollResumeDelay);
+  };
+
+  const watchManualScroll = () => {
+    const passive = { passive: true, capture: true };
+    const updateTouch = event => {
+      touchHeld = event.touches.length > 0;
+      pauseAutoScroll();
+    };
+    // Native touch events keep tracking fingers when the browser takes over a swipe.
+    for (const type of ['touchstart', 'touchend', 'touchcancel']) {
+      window.addEventListener(type, updateTouch, passive);
+    }
+    window.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse') return;
+      mouseHeld = true;
+      pauseAutoScroll();
+    }, passive);
+    const releaseMouse = () => {
+      if (!mouseHeld) return;
+      mouseHeld = false;
+      pauseAutoScroll();
+    };
+    window.addEventListener('pointerup', releaseMouse, passive);
+    window.addEventListener('pointercancel', releaseMouse, passive);
+    window.addEventListener('blur', releaseMouse);
+    window.addEventListener('wheel', pauseAutoScroll, passive);
+    document.addEventListener('keydown', event => {
+      if (manualScrollKeys.includes(event.key)) pauseAutoScroll();
+    });
+    // Wait for momentum or smooth scrolling to settle before taking over.
+    window.addEventListener('scroll', () => {
+      if (autoScrollReady && autoScrollFrame === null && !touchHeld && !mouseHeld) {
+        pauseAutoScroll();
+      }
+    }, { passive: true });
   };
 
   let opened = false;
@@ -67,14 +108,12 @@
     gate.classList.add('opening');
     document.body.classList.remove('locked');
     window.scrollTo({ top: 0, behavior: 'instant' });
-    if (!reduce) {
-      window.addEventListener('wheel', stopAutoScroll, { passive: true });
-      window.addEventListener('pointerdown', stopAutoScroll);
-      document.addEventListener('keydown', stopAutoScrollOnKey);
-    }
+    if (!reduce) watchManualScroll();
     setTimeout(() => {
       gate.classList.add('done');
-      if (!reduce) startAutoScroll();
+      if (reduce) return;
+      autoScrollReady = true;
+      if (!touchHeld && !mouseHeld && autoScrollResumeTimer === null) startAutoScroll();
     }, 2400);
   };
   gate.addEventListener('click', openGate);
